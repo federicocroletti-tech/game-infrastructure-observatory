@@ -18,6 +18,8 @@ from observatory.services.heartbeats import record_job_run
 from observatory.services.measurements import store_results
 from observatory.services.official_ingest import apply_official_snapshot, record_poll_failure
 from observatory.services.probes import ProbeIdentity, ensure_embedded_probe
+from observatory.services.retention import apply_retention
+from observatory.services.rollups import refresh_rollups
 from observatory.timeutils import utcnow
 from observatory.worker.context import WorkerContext
 from observatory.worker.scheduler import JobRun, JobSpec, RunRecorder, spread_delays
@@ -125,6 +127,26 @@ async def run_synthetic_check(
     )
 
 
+async def run_rollups(ctx: WorkerContext) -> None:
+    async with ctx.session_factory() as session, session.begin():
+        report = await refresh_rollups(
+            session, now=utcnow(), raw_retention_days=ctx.settings.raw_retention_days
+        )
+    logger.info(
+        "rollups_refreshed",
+        extra={
+            "start": report.window.start.isoformat(),
+            "end": report.window.end.isoformat(),
+            "rows": report.rows_written,
+        },
+    )
+
+
+async def run_retention(ctx: WorkerContext) -> None:
+    report = await apply_retention(ctx.session_factory, ctx.settings, now=utcnow())
+    logger.info("retention_applied", extra={"deleted": report.deleted})
+
+
 def build_jobs(ctx: WorkerContext, probe: ProbeIdentity | None) -> list[JobSpec]:
     settings = ctx.settings
     jobs: list[JobSpec] = []
@@ -162,4 +184,20 @@ def build_jobs(ctx: WorkerContext, probe: ProbeIdentity | None) -> list[JobSpec]
                     timeout_seconds=spec.timeout_seconds * (settings.synthetic_retries + 1) + 30,
                 )
             )
+    jobs.append(
+        JobSpec(
+            name="rollup",
+            interval_seconds=settings.rollup_interval_seconds,
+            run=partial(run_rollups, ctx),
+            timeout_seconds=settings.rollup_interval_seconds * 2,
+        )
+    )
+    jobs.append(
+        JobSpec(
+            name="retention",
+            interval_seconds=settings.retention_interval_seconds,
+            run=partial(run_retention, ctx),
+            timeout_seconds=settings.retention_interval_seconds * 2,
+        )
+    )
     return jobs
