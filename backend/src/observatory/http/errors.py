@@ -30,8 +30,13 @@ def find_in_chain[E: BaseException](exc: BaseException, kind: type[E]) -> E | No
 def is_tls_failure(exc: BaseException) -> bool:
     if find_in_chain(exc, ssl.SSLError) is not None:
         return True
-    text = str(exc)
-    return "CERTIFICATE_VERIFY_FAILED" in text or "[SSL" in text
+    text = str(exc).lower()
+    return (
+        "certificate_verify_failed" in text
+        or "certificate verify failed" in text
+        or "[ssl" in text
+        or is_untrusted_chain(text)
+    )
 
 
 def is_untrusted_chain(message: str) -> bool:

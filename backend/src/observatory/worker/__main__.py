@@ -10,8 +10,9 @@ import signal
 
 from observatory.config import Settings, get_settings
 from observatory.logs import configure_logging
+from observatory.services.probes import ProbeConfigurationError
 from observatory.worker.context import worker_context
-from observatory.worker.jobs import build_jobs, synchronise_catalog
+from observatory.worker.jobs import build_jobs, database_recorder, prepare
 from observatory.worker.locking import keep_lock_alive, worker_singleton
 from observatory.worker.scheduler import JobRunner, run_all_forever
 
@@ -35,9 +36,9 @@ async def run_worker(settings: Settings, *, once: bool) -> int:
     ):
         if lock_connection is None:
             return 0
-        await synchronise_catalog(ctx)
-        jobs = build_jobs(ctx)
-        runner = JobRunner(ctx.session_factory)
+        probe = await prepare(ctx)
+        jobs = build_jobs(ctx, probe)
+        runner = JobRunner(database_recorder(ctx.session_factory))
         logger.info("worker_started", extra={"jobs": len(jobs), "once": once})
         if once:
             results = [await runner.run_once(job) for job in jobs]
@@ -59,6 +60,9 @@ def main() -> None:
     configure_logging(settings.log_level, settings.log_format)
     try:
         raise SystemExit(asyncio.run(run_worker(settings, once=args.once)))
+    except ProbeConfigurationError as exc:
+        logger.error("probe_configuration_error", extra={"error": str(exc)})
+        raise SystemExit(2) from exc
     except KeyboardInterrupt:
         logger.info("worker_interrupted")
 
