@@ -1,0 +1,81 @@
+[project]
+name = "game-infrastructure-observatory"
+version = "0.1.0"
+description = "Observability backend for gaming platform infrastructure: official status sources, synthetic probes and incident correlation."
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+authors = [{ name = "Federico Croletti" }]
+dependencies = [
+    "alembic>=1.14",
+    "asyncpg>=0.30",
+    "certifi>=2024.8.30",
+    "fastapi>=0.115",
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+observatory-worker = "observatory.worker.__main__:main"
+observatory-agent = "observatory.agent.__main__:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/observatory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "db: requires a PostgreSQL database (TEST_DATABASE_URL)",
+]
+
+[tool.coverage.run]
+source = ["observatory"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "DTZ", "PT", "N", "S", "PL", "C4", "PIE", "RET", "TID"]
+ignore = [
+    "PLR0911", # several early returns are clearer in classifiers
+    "PLR0912",
+    "PLR0913",
+    "PLR2004", # thresholds are named settings; literal comparisons in tests are fine
+    "S101",    # assert in tests
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311", "PLR0915", "PLC0415"]
+"migrations/**" = ["N999"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["asyncpg.*"]
+ignore_missing_imports = true
