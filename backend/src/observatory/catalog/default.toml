@@ -1,0 +1,174 @@
+# Synthetic checks executed by every probe (embedded worker probe and remote agents).
+#
+# Rules:
+# - Each check verifies ONE thing: read `verifies` and `limitations` before drawing conclusions.
+# - Only public pages and documented, key-less APIs. No credentials are ever submitted.
+# - Keep intervals >= 60 s: the goal is observability, not load generation.
+# - A page answering HTTP 200 does not mean the whole platform works: categories are separate.
+
+[defaults]
+interval_seconds = 60
+timeout_seconds = 10
+method = "GET"
+expected_statuses = [200]
+follow_redirects = true
+
+# ---------------------------------------------------------------- Epic Games
+# The official Statuspage API is the primary source; these checks add an independent view.
+
+[[checks]]
+id = "epic-games.web"
+platform = "epic-games"
+category = "web"
+name = { en = "Epic Games website", it = "Sito web Epic Games" }
+url = "https://www.epicgames.com/site/en-US/home"
+verifies = { en = "The Epic Games website is served with HTTP 200.", it = "Il sito web di Epic Games viene servito con HTTP 200." }
+limitations = [
+  { en = "Says nothing about game services, matchmaking or the store backend.", it = "Non dice nulla su servizi di gioco, matchmaking o backend dello store." },
+]
+
+[[checks]]
+id = "epic-games.login"
+platform = "epic-games"
+category = "login"
+name = { en = "Epic account sign-in page", it = "Pagina di accesso account Epic" }
+url = "https://www.epicgames.com/id/login"
+verifies = { en = "The Epic account sign-in page is served.", it = "La pagina di accesso all'account Epic viene servita." }
+limitations = [
+  { en = "No credentials are submitted: the page loading does not prove that authentication works.", it = "Non vengono inviate credenziali: il caricamento della pagina non dimostra che l'autenticazione funzioni." },
+]
+
+# ---------------------------------------------------------------- PlayStation Network
+# No documented public status API: status.playstation.com is a JavaScript application fed by
+# undocumented endpoints, which this project deliberately does not query.
+
+[[checks]]
+id = "playstation.web"
+platform = "playstation"
+category = "web"
+name = { en = "PlayStation website", it = "Sito web PlayStation" }
+url = "https://www.playstation.com/en-us/"
+verifies = { en = "The PlayStation website is served with HTTP 200.", it = "Il sito web PlayStation viene servito con HTTP 200." }
+limitations = [
+  { en = "The website is independent from PSN online services used by consoles.", it = "Il sito web è indipendente dai servizi online PSN usati dalle console." },
+]
+
+[[checks]]
+id = "playstation.store"
+platform = "playstation"
+category = "store"
+name = { en = "PlayStation Store (web)", it = "PlayStation Store (web)" }
+url = "https://store.playstation.com/en-us/pages/latest"
+verifies = { en = "The web version of PlayStation Store is served.", it = "La versione web del PlayStation Store viene servita." }
+limitations = [
+  { en = "Purchases and downloads on consoles are not verified.", it = "Acquisti e download da console non vengono verificati." },
+]
+
+[[checks]]
+id = "playstation.login"
+platform = "playstation"
+category = "login"
+name = { en = "Sony account sign-in page", it = "Pagina di accesso account Sony" }
+url = "https://my.account.sony.com/sonyacct/signin/"
+verifies = { en = "The Sony account sign-in page is served.", it = "La pagina di accesso all'account Sony viene servita." }
+limitations = [
+  { en = "No credentials are submitted: the page loading does not prove that PSN authentication works.", it = "Non vengono inviate credenziali: il caricamento della pagina non dimostra che l'autenticazione PSN funzioni." },
+]
+
+[[checks]]
+id = "playstation.status-page"
+platform = "playstation"
+category = "status_page"
+name = { en = "Official status page reachability", it = "Raggiungibilità della pagina di stato ufficiale" }
+url = "https://status.playstation.com/"
+verifies = { en = "The official PlayStation status web application is served.", it = "L'applicazione web ufficiale di stato PlayStation viene servita." }
+limitations = [
+  { en = "Only the page shell is checked; the service status it displays is not read.", it = "Viene verificato solo il guscio della pagina; lo stato dei servizi mostrato non viene letto." },
+]
+
+# ---------------------------------------------------------------- Xbox network
+# No documented public status API: the Xbox status page is a JavaScript application fed by
+# undocumented endpoints, which this project deliberately does not query.
+
+[[checks]]
+id = "xbox.web"
+platform = "xbox"
+category = "web"
+name = { en = "Xbox website", it = "Sito web Xbox" }
+url = "https://www.xbox.com/en-US/"
+verifies = { en = "The Xbox website is served with HTTP 200.", it = "Il sito web Xbox viene servito con HTTP 200." }
+limitations = [
+  { en = "The website is independent from Xbox network services used by consoles.", it = "Il sito web è indipendente dai servizi Xbox network usati dalle console." },
+]
+
+[[checks]]
+id = "xbox.login"
+platform = "xbox"
+category = "login"
+name = { en = "Microsoft account sign-in page", it = "Pagina di accesso account Microsoft" }
+url = "https://login.live.com/"
+verifies = { en = "The Microsoft account sign-in page is served.", it = "La pagina di accesso all'account Microsoft viene servita." }
+limitations = [
+  { en = "Shared by every Microsoft consumer service, not specific to Xbox.", it = "Condivisa da tutti i servizi consumer Microsoft, non specifica di Xbox." },
+  { en = "No credentials are submitted: the page loading does not prove that authentication works.", it = "Non vengono inviate credenziali: il caricamento della pagina non dimostra che l'autenticazione funzioni." },
+]
+
+[[checks]]
+id = "xbox.status-page"
+platform = "xbox"
+category = "status_page"
+name = { en = "Official status page reachability", it = "Raggiungibilità della pagina di stato ufficiale" }
+url = "https://support.xbox.com/en-US/xbox-live-status"
+verifies = { en = "The official Xbox status web application is served.", it = "L'applicazione web ufficiale di stato Xbox viene servita." }
+limitations = [
+  { en = "Only the page shell is checked; the service status it displays is not read.", it = "Viene verificato solo il guscio della pagina; lo stato dei servizi mostrato non viene letto." },
+]
+
+# ---------------------------------------------------------------- Steam
+# Valve does not publish an official status page. The Steam Web API is publicly documented
+# (partner.steamgames.com/doc/webapi) and GetServerInfo requires no key.
+
+[[checks]]
+id = "steam.store"
+platform = "steam"
+category = "web"
+name = { en = "Steam Store website", it = "Sito web Steam Store" }
+url = "https://store.steampowered.com/"
+verifies = { en = "The Steam Store website is served with HTTP 200.", it = "Il sito web dello Steam Store viene servito con HTTP 200." }
+limitations = [
+  { en = "The Steam client connects through a different network (connection managers) that is not verified.", it = "Il client Steam si collega tramite una rete diversa (connection manager) che non viene verificata." },
+]
+
+[[checks]]
+id = "steam.web-api"
+platform = "steam"
+category = "api"
+name = { en = "Steam Web API (GetServerInfo)", it = "Steam Web API (GetServerInfo)" }
+url = "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/"
+assertions = { json_keys = ["servertime"] }
+verifies = { en = "A documented, key-less Steam Web API method returns a valid JSON payload.", it = "Un metodo documentato e senza chiave della Steam Web API restituisce un JSON valido." }
+limitations = [
+  { en = "Covers the Web API front end only, not login, friends or multiplayer in the Steam client.", it = "Copre solo il front end della Web API, non login, amici o multiplayer del client Steam." },
+]
+
+[[checks]]
+id = "steam.login"
+platform = "steam"
+category = "login"
+name = { en = "Steam sign-in page", it = "Pagina di accesso Steam" }
+url = "https://store.steampowered.com/login/"
+verifies = { en = "The Steam sign-in page is served.", it = "La pagina di accesso Steam viene servita." }
+limitations = [
+  { en = "No credentials are submitted; the Steam client signs in through a different path.", it = "Non vengono inviate credenziali; il client Steam effettua l'accesso tramite un percorso diverso." },
+]
+
+[[checks]]
+id = "steam.community"
+platform = "steam"
+category = "social"
+name = { en = "Steam Community", it = "Steam Community" }
+url = "https://steamcommunity.com/"
+verifies = { en = "The Steam Community website is served with HTTP 200.", it = "Il sito Steam Community viene servito con HTTP 200." }
+limitations = [
+  { en = "Friends and chat in the Steam client are not verified.", it = "Amici e chat del client Steam non vengono verificati." },
+]

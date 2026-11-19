@@ -1,0 +1,39 @@
+{
+  "page": {
+    "id": "ft308v428dv3",
+    "name": "Epic Games Public",
+    "url": "https://status.epicgames.com",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2026-11-18T22:39:19.928Z"
+  },
+  "scheduled_maintenances": [
+    {
+      "id": "mnt-upcoming", "name": "Epic Online Services maintenance", "status": "scheduled",
+      "created_at": "2026-11-17T10:00:00.000Z", "updated_at": "2026-11-17T10:00:00.000Z",
+      "monitoring_at": null, "resolved_at": null, "impact": "maintenance",
+      "shortlink": "https://stspg.io/mnt1", "started_at": "2026-11-17T10:00:00.000Z",
+      "page_id": "ft308v428dv3",
+      "scheduled_for": "2026-11-25T08:00:00.000Z", "scheduled_until": "2026-11-25T10:00:00.000Z",
+      "incident_updates": [],
+      "components": []
+    },
+    {
+      "id": "mnt-done", "name": "Store maintenance", "status": "completed",
+      "created_at": "2026-11-01T06:00:00.000Z", "updated_at": "2026-11-01T08:05:00.000Z",
+      "monitoring_at": null, "resolved_at": "2026-11-01T08:05:00.000Z", "impact": "maintenance",
+      "shortlink": "https://stspg.io/mnt0", "started_at": "2026-11-01T06:00:00.000Z",
+      "page_id": "ft308v428dv3",
+      "scheduled_for": "2026-11-01T06:00:00.000Z", "scheduled_until": "2026-11-01T08:00:00.000Z",
+      "incident_updates": [
+        {
+          "id": "mdone-1", "status": "completed", "body": "The scheduled maintenance has been completed.",
+          "incident_id": "mnt-done", "created_at": "2026-11-01T08:05:00.000Z",
+          "updated_at": "2026-11-01T08:05:00.000Z", "display_at": "2026-11-01T08:05:00.000Z"
+        }
+      ],
+      "components": [
+        { "id": "c-fab", "name": "Fab", "status": "operational", "group_id": null }
+      ]
+    }
+  ]
+}

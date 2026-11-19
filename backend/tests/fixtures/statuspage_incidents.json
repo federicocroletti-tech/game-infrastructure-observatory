@@ -1,0 +1,55 @@
+{
+  "page": {
+    "id": "ft308v428dv3",
+    "name": "Epic Games Public",
+    "url": "https://status.epicgames.com",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2026-11-18T22:39:19.928Z"
+  },
+  "incidents": [
+    {
+      "id": "inc-active", "name": "Fortnite matchmaking delays", "status": "investigating",
+      "created_at": "2026-11-18T22:10:00.000Z", "updated_at": "2026-11-18T22:20:00.000Z",
+      "monitoring_at": null, "resolved_at": null, "impact": "minor",
+      "shortlink": "https://stspg.io/abc123", "started_at": "2026-11-18T22:05:00.000Z",
+      "page_id": "ft308v428dv3",
+      "incident_updates": [
+        {
+          "id": "upd-1", "status": "investigating", "body": "Some players experience long queue times.",
+          "incident_id": "inc-active", "created_at": "2026-11-18T22:10:00.000Z",
+          "updated_at": "2026-11-18T22:10:00.000Z", "display_at": "2026-11-18T22:10:00.000Z"
+        }
+      ],
+      "components": [
+        { "id": "c-fn-mm", "name": "Matchmaking", "status": "degraded_performance", "group_id": "grp-fortnite" }
+      ]
+    },
+    {
+      "id": "inc-resolved", "name": "Login errors", "status": "resolved",
+      "created_at": "2026-11-10T08:00:00.000Z", "updated_at": "2026-11-10T09:45:00.000Z",
+      "monitoring_at": "2026-11-10T09:10:00.000Z", "resolved_at": "2026-11-10T09:45:00.000Z",
+      "impact": "major", "shortlink": null, "started_at": "2026-11-10T07:52:00.000Z",
+      "page_id": "ft308v428dv3",
+      "incident_updates": [
+        {
+          "id": "rupd-3", "status": "resolved", "body": "This incident has been resolved.",
+          "incident_id": "inc-resolved", "created_at": "2026-11-10T09:45:00.000Z",
+          "updated_at": "2026-11-10T09:45:00.000Z", "display_at": "2026-11-10T09:45:00.000Z"
+        },
+        {
+          "id": "rupd-2", "status": "monitoring", "body": "A fix has been implemented.",
+          "incident_id": "inc-resolved", "created_at": "2026-11-10T09:10:00.000Z",
+          "updated_at": "2026-11-10T09:10:00.000Z", "display_at": "2026-11-10T09:10:00.000Z"
+        },
+        {
+          "id": "rupd-1", "status": "identified", "body": "We identified the cause of login errors.",
+          "incident_id": "inc-resolved", "created_at": "2026-11-10T08:00:00.000Z",
+          "updated_at": "2026-11-10T08:00:00.000Z", "display_at": "2026-11-10T08:00:00.000Z"
+        }
+      ],
+      "components": [
+        { "id": "c-fn-login", "name": "Login", "status": "operational", "group_id": "grp-fortnite" }
+      ]
+    }
+  ]
+}

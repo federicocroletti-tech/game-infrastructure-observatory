@@ -1,0 +1,100 @@
+{
+  "page": {
+    "id": "ft308v428dv3",
+    "name": "Epic Games Public",
+    "url": "https://status.epicgames.com",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2026-11-18T22:39:19.928Z"
+  },
+  "status": { "indicator": "minor", "description": "Partially Degraded Service" },
+  "components": [
+    {
+      "id": "grp-fortnite", "name": "Fortnite", "status": "degraded_performance",
+      "created_at": "2018-02-13T03:51:51.718Z", "updated_at": "2026-11-18T22:30:00.000Z",
+      "position": 1, "description": null, "showcase": false, "start_date": null,
+      "group_id": null, "page_id": "ft308v428dv3", "group": true, "only_show_if_degraded": false,
+      "components": ["c-fn-login", "c-fn-mm"]
+    },
+    {
+      "id": "c-fn-login", "name": "Login", "status": "operational",
+      "created_at": "2018-12-13T18:56:13.943Z", "updated_at": "2026-06-05T04:42:55.451Z",
+      "position": 1, "description": null, "showcase": false, "start_date": null,
+      "group_id": "grp-fortnite", "page_id": "ft308v428dv3", "group": false, "only_show_if_degraded": false
+    },
+    {
+      "id": "c-fn-mm", "name": "Matchmaking", "status": "degraded_performance",
+      "created_at": "2023-12-08T19:17:12.646Z", "updated_at": "2026-11-18T22:30:00.000Z",
+      "position": 2, "description": null, "showcase": false, "start_date": "2023-12-08",
+      "group_id": "grp-fortnite", "page_id": "ft308v428dv3", "group": false, "only_show_if_degraded": false
+    },
+    {
+      "id": "grp-eos", "name": "Epic Online Services", "status": "partial_outage",
+      "created_at": "2021-01-28T02:23:35.537Z", "updated_at": "2026-11-18T22:31:00.000Z",
+      "position": 2, "description": null, "showcase": false, "start_date": null,
+      "group_id": null, "page_id": "ft308v428dv3", "group": true, "only_show_if_degraded": false,
+      "components": ["c-eos-lobbies", "c-eos-lb"]
+    },
+    {
+      "id": "c-eos-lobbies", "name": "Lobbies", "status": "partial_outage",
+      "created_at": "2021-01-28T02:23:35.537Z", "updated_at": "2026-11-18T22:31:00.000Z",
+      "position": 1, "description": "Lobby service", "showcase": false, "start_date": null,
+      "group_id": "grp-eos", "page_id": "ft308v428dv3", "group": false, "only_show_if_degraded": false
+    },
+    {
+      "id": "c-eos-lb", "name": "Leaderboards", "status": "operational",
+      "created_at": "2021-01-28T02:23:35.537Z", "updated_at": "2025-01-01T00:00:00.000Z",
+      "position": 2, "description": null, "showcase": false, "start_date": null,
+      "group_id": "grp-eos", "page_id": "ft308v428dv3", "group": false, "only_show_if_degraded": false
+    },
+    {
+      "id": "c-fab", "name": "Fab", "status": "operational",
+      "created_at": "2024-10-01T00:00:00.000Z", "updated_at": "2025-10-21T15:08:36.747Z",
+      "position": 3, "description": null, "showcase": false, "start_date": null,
+      "group_id": null, "page_id": "ft308v428dv3", "group": false, "only_show_if_degraded": false
+    }
+  ],
+  "incidents": [
+    {
+      "id": "inc-active", "name": "Fortnite matchmaking delays", "status": "investigating",
+      "created_at": "2026-11-18T22:10:00.000Z", "updated_at": "2026-11-18T22:30:00.000Z",
+      "monitoring_at": null, "resolved_at": null, "impact": "minor",
+      "shortlink": "https://stspg.io/abc123", "started_at": "2026-11-18T22:05:00.000Z",
+      "page_id": "ft308v428dv3",
+      "incident_updates": [
+        {
+          "id": "upd-2", "status": "investigating", "body": "We are still investigating.",
+          "incident_id": "inc-active", "created_at": "2026-11-18T22:30:00.000Z",
+          "updated_at": "2026-11-18T22:30:00.000Z", "display_at": "2026-11-18T22:30:00.000Z"
+        },
+        {
+          "id": "upd-1", "status": "investigating", "body": "Some players experience long queue times.",
+          "incident_id": "inc-active", "created_at": "2026-11-18T22:10:00.000Z",
+          "updated_at": "2026-11-18T22:10:00.000Z", "display_at": "2026-11-18T22:10:00.000Z"
+        }
+      ],
+      "components": [
+        { "id": "c-fn-mm", "name": "Matchmaking", "status": "degraded_performance", "group_id": "grp-fortnite" }
+      ]
+    }
+  ],
+  "scheduled_maintenances": [
+    {
+      "id": "mnt-upcoming", "name": "Epic Online Services maintenance", "status": "scheduled",
+      "created_at": "2026-11-17T10:00:00.000Z", "updated_at": "2026-11-17T10:00:00.000Z",
+      "monitoring_at": null, "resolved_at": null, "impact": "maintenance",
+      "shortlink": "https://stspg.io/mnt1", "started_at": "2026-11-17T10:00:00.000Z",
+      "page_id": "ft308v428dv3",
+      "scheduled_for": "2026-11-25T08:00:00.000Z", "scheduled_until": "2026-11-25T10:00:00.000Z",
+      "incident_updates": [
+        {
+          "id": "mupd-1", "status": "scheduled", "body": "Planned database maintenance.",
+          "incident_id": "mnt-upcoming", "created_at": "2026-11-17T10:00:00.000Z",
+          "updated_at": "2026-11-17T10:00:00.000Z", "display_at": "2026-11-17T10:00:00.000Z"
+        }
+      ],
+      "components": [
+        { "id": "c-eos-lobbies", "name": "Lobbies", "status": "partial_outage", "group_id": "grp-eos" }
+      ]
+    }
+  ]
+}
