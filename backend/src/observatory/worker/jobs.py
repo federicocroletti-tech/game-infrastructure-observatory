@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import asdict
 from datetime import timedelta
 from functools import partial
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from observatory.adapters.base import PlatformAdapter, SourceFormatError
+from observatory.analysis.engine import run_analysis
 from observatory.catalog.schema import CheckSpec
 from observatory.http.client import FetchError
 from observatory.monitoring.runner import SyntheticRunner
@@ -147,6 +149,11 @@ async def run_retention(ctx: WorkerContext) -> None:
     logger.info("retention_applied", extra={"deleted": report.deleted})
 
 
+async def run_analysis_job(ctx: WorkerContext) -> None:
+    report = await run_analysis(ctx.session_factory, ctx.settings, now=utcnow())
+    logger.info("analysis_completed", extra=asdict(report))
+
+
 def build_jobs(ctx: WorkerContext, probe: ProbeIdentity | None) -> list[JobSpec]:
     settings = ctx.settings
     jobs: list[JobSpec] = []
@@ -184,6 +191,14 @@ def build_jobs(ctx: WorkerContext, probe: ProbeIdentity | None) -> list[JobSpec]
                     timeout_seconds=spec.timeout_seconds * (settings.synthetic_retries + 1) + 30,
                 )
             )
+    jobs.append(
+        JobSpec(
+            name="analysis",
+            interval_seconds=settings.analysis_interval_seconds,
+            run=partial(run_analysis_job, ctx),
+            timeout_seconds=settings.analysis_interval_seconds * 2,
+        )
+    )
     jobs.append(
         JobSpec(
             name="rollup",

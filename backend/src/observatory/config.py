@@ -73,6 +73,9 @@ class Settings(ProbeSettings):
     analysis_interval_seconds: int = Field(60, ge=15)
     analysis_window_minutes: int = Field(15, ge=5, le=180)
     analysis_baseline_hours: int = Field(24, ge=1, le=168)
+    analysis_min_samples: int = Field(3, ge=1, le=100)
+    analysis_error_rate_threshold: float = Field(0.2, gt=0, le=1)
+    analysis_latency_factor: float = Field(2.0, gt=1, le=10)
     detected_incident_min_minutes: int = Field(3, ge=1, le=60)
 
     rollup_interval_seconds: int = Field(300, ge=60)
