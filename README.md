@@ -68,19 +68,36 @@ uv run uvicorn observatory.api.app:create_app --factory --host 127.0.0.1 --port 
 Le impostazioni si leggono dalle variabili d'ambiente o da un file `.env` nella cartella di lavoro;
 l'elenco completo è in [.env.example](.env.example).
 
+Frontend, da `frontend/` (il proxy di sviluppo inoltra `/api` a `http://127.0.0.1:8000`; per un altro
+indirizzo impostare `API_PROXY_TARGET`, ad esempio `$env:API_PROXY_TARGET = 'http://127.0.0.1:18080'`):
+
+```powershell
+npm ci
+npm start            # http://localhost:4200
+```
+
 ## Test e qualità
 
 Backend, da `backend/`:
 
 ```powershell
-uv run ruff format --check src tests migrations
-uv run ruff check src tests migrations
+uv run ruff format --check src tests migrations scripts index.py
+uv run ruff check src tests migrations scripts index.py
 uv run mypy
 $env:TEST_DATABASE_URL = 'postgresql://postgres@127.0.0.1:5432/observatory_test'
 uv run pytest
 ```
 
 Senza `TEST_DATABASE_URL` i test che usano il database vengono saltati. Nessun test effettua chiamate di rete reali.
+
+Frontend, da `frontend/`: `npm run build` e `npm test -- --watch=false`.
+La [CI](.github/workflows/ci.yml) esegue gli stessi controlli e costruisce le immagini Docker.
+
+## Pubblicazione gratuita
+
+Il demo pubblico usa Vercel (frontend, API e controlli sintetici da Francoforte), Neon Free e
+GitHub Actions come scheduler. Sui piani gratuiti i controlli girano circa ogni 20 minuti invece
+che ogni 60 secondi: topologia, variabili e limiti sono in [docs/deployment.md](docs/deployment.md).
 
 ## Rete con ispezione TLS
 
@@ -89,12 +106,19 @@ certificati non attendibili per la probe. Il sistema li classifica come esiti **
 (non come guasti) e segnala il finding `tls_inspection`. Con `HTTP_TLS_TRUST_STORE=system` si usa
 l'archivio certificati del sistema operativo; in quel caso le misure passano dal proxy aziendale.
 
+## Privacy
+
+L'applicazione non usa cookie, tracker né font o script di terze parti, e i log applicativi non
+registrano gli indirizzi IP. I dettagli per il demo pubblico sono in
+[docs/deployment.md](docs/deployment.md#privacy).
+
 ## Documentazione
 
 - [Architettura](docs/architecture.md)
 - [Fonti dati e limiti](docs/data-sources.md)
 - [API REST v1](docs/api.md)
 - [Operatività](docs/operations.md)
+- [Pubblicazione gratuita](docs/deployment.md)
 
 ## Licenza
 

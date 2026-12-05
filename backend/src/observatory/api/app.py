@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from observatory import __version__
 from observatory.api.errors import install_exception_handlers
 from observatory.api.middleware import RateLimitMiddleware, RequestContextMiddleware
-from observatory.api.routes import incidents, metrics, operations, platforms, probes
+from observatory.api.routes import collect, incidents, metrics, operations, platforms, probes
 from observatory.config import Settings, get_settings
 from observatory.db.session import create_engine, create_session_factory
 from observatory.logs import configure_logging
@@ -38,6 +38,7 @@ TAGS = [
     {"name": "health", "description": "Health of the observatory itself"},
     {"name": "probes", "description": "Ingestion endpoints for remote probes (probe token)"},
     {"name": "admin", "description": "Probe administration (admin token)"},
+    {"name": "internal", "description": "Scheduler-triggered collection cycle (collect token)"},
 ]
 
 
@@ -91,7 +92,11 @@ def create_app(
     v1.include_router(operations.health_router)
     v1.include_router(probes.probes_router)
     v1.include_router(probes.admin_router)
+    v1.include_router(collect.router)
     app.include_router(v1)
+    if settings.frontend_dist_dir is not None:
+        # API routes keep priority; unknown navigation paths fall back to the SPA index.
+        app.frontend("/", directory=settings.frontend_dist_dir, fallback="index.html")
 
     # Added last = outermost. CORS wraps the limiter so 429 responses stay readable by browsers.
     app.add_middleware(
@@ -107,5 +112,5 @@ def create_app(
         expose_headers=["X-Request-ID", "Retry-After"],
         max_age=600,
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, log_client_ip=settings.log_client_ip)
     return app

@@ -96,3 +96,16 @@ class HealthOut(ApiModel):
     database: ComponentHealthOut
     worker: ComponentHealthOut
     jobs: list[JobHealthOut]
+
+
+class CollectOut(ApiModel):
+    probe_id: str
+    region_id: str
+    runtime_region: str | None = Field(
+        description="Hosting region the checks ran from, verified against region_id"
+    )
+    checks: int
+    accepted: int
+    rejected: int
+    outcomes: dict[str, int]
+    duration_ms: float

@@ -1,0 +1,17 @@
+# Files excluded from `vercel deploy` uploads (run from the repository root; the Vercel
+# project's root directory is `backend`, the build step also reads `frontend/`).
+**/node_modules
+**/.venv
+**/.angular
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+backend/frontend_dist
+backend/tests
+docs
+.github
+.env
+.env.*
+*.log

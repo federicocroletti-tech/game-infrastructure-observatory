@@ -28,8 +28,9 @@ def _header(scope: Scope, name: bytes) -> str | None:
 class RequestContextMiddleware:
     """Request ID propagation, structured access log and baseline security headers."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, *, log_client_ip: bool = False) -> None:
         self.app = app
+        self.log_client_ip = log_client_ip
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -69,7 +70,7 @@ class RequestContextMiddleware:
                     "path": path,
                     "status": status_code,
                     "duration_ms": round((time.perf_counter() - started) * 1000, 2),
-                    "client": client[0] if client else None,
+                    "client": client[0] if client and self.log_client_ip else None,
                 },
             )
             request_id_ctx.reset(token)

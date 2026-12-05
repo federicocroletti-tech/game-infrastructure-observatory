@@ -57,6 +57,13 @@ class Settings(ProbeSettings):
     cors_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:4200"]
     api_rate_limit_per_minute: int = Field(300, ge=0)
     admin_api_token: SecretStr | None = None
+    # Enables POST /api/v1/internal/collect (one synthetic cycle, for serverless hosting).
+    collect_token: SecretStr | None = None
+    collect_min_interval_seconds: int = Field(60, ge=30, le=3600)
+    # Built Angular app (``.../browser``) served by the API itself, e.g. on Vercel.
+    frontend_dist_dir: Path | None = None
+    # Client IPs are personal data (GDPR): access logs omit them unless explicitly enabled.
+    log_client_ip: bool = False
 
     embedded_probe_enabled: bool = True
     probe_id: str = Field("local-1", pattern=r"^[a-z0-9][a-z0-9-]{1,62}$")

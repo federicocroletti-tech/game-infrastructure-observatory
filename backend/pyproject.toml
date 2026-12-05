@@ -36,6 +36,14 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/observatory"]
 
+# Vercel deployment (docs/deployment.md): index.py exposes the ASGI app; the build step
+# compiles the Angular frontend, which FastAPI serves through app.frontend().
+[tool.vercel]
+entrypoint = "index:app"
+
+[tool.vercel.scripts]
+build = "python scripts/build_frontend.py"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
@@ -72,6 +80,8 @@ ignore = [
 "src/observatory/analysis/narrative.py" = ["E501"]
 # FastAPI injects endpoint parameters by name: positional-count rules do not apply.
 "src/observatory/api/routes/**" = ["PLR0917"]
+# Build helper: runs npm with a resolved absolute path and fixed arguments.
+"scripts/**" = ["S603"]
 
 [tool.mypy]
 python_version = "3.12"

@@ -8,13 +8,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Annotated
 
-from fastapi import Depends, Header, Query, Request
+from fastapi import Depends, FastAPI, Header, Query, Request
 from pydantic import AwareDatetime
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from observatory.api.errors import ApiError
 from observatory.config import Settings
 from observatory.db.models import Probe
+from observatory.db.session import create_engine, create_session_factory
 from observatory.services.probes import authenticate_probe
 from observatory.timeutils import utcnow
 
@@ -26,8 +27,18 @@ def get_settings_dep(request: Request) -> Settings:
     return settings
 
 
+def session_factory_of(app: FastAPI) -> async_sessionmaker[AsyncSession]:
+    """Session factory created by the lifespan, or lazily where lifespan events do not run."""
+    factory: async_sessionmaker[AsyncSession] | None = getattr(app.state, "session_factory", None)
+    if factory is None:
+        engine = create_engine(app.state.settings, application_name="observatory-api")
+        app.state.engine = engine
+        factory = app.state.session_factory = create_session_factory(engine)
+    return factory
+
+
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
-    async with request.app.state.session_factory() as session:
+    async with session_factory_of(request.app)() as session:
         yield session
 
 
@@ -97,6 +108,23 @@ async def require_admin(
             401,
             "invalid_admin_token",
             "a valid admin bearer token is required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+async def require_collect_token(
+    settings: SettingsDep,
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
+    if settings.collect_token is None or not settings.collect_token.get_secret_value():
+        raise ApiError(403, "collect_disabled", "set COLLECT_TOKEN to enable remote collection")
+    token = _bearer(authorization)
+    expected = settings.collect_token.get_secret_value()
+    if token is None or not hmac.compare_digest(token.encode(), expected.encode()):
+        raise ApiError(
+            401,
+            "invalid_collect_token",
+            "a valid collect bearer token is required",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

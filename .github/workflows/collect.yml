@@ -1,0 +1,64 @@
+name: Collect (public demo)
+
+# Free-tier scheduler for the Vercel deployment (see docs/deployment.md):
+# 1. the Vercel function in fra1 runs one synthetic cycle (its region is verified server-side);
+# 2. this runner applies migrations, polls official sources and refreshes rollups, analysis
+#    and retention. Official data does not depend on where it is fetched from.
+# GitHub may delay or drop scheduled runs under load, and disables schedules after 60 days
+# without repository activity: the cadence is best effort and stale data is flagged as such.
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'federicocroletti-tech/game-infrastructure-observatory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Keep in sync with the Vercel environment variables listed in docs/deployment.md.
+      LOG_FORMAT: console
+      EMBEDDED_PROBE_ENABLED: "false"
+      SYNTHETIC_INTERVAL_SECONDS: "1200"
+      SYNTHETIC_STALE_AFTER_SECONDS: "2700"
+      OFFICIAL_POLL_INTERVAL_SECONDS: "1200"
+      OFFICIAL_STALE_AFTER_SECONDS: "2700"
+      ANALYSIS_INTERVAL_SECONDS: "1200"
+      ANALYSIS_WINDOW_MINUTES: "60"
+      ROLLUP_INTERVAL_SECONDS: "1200"
+      RETENTION_INTERVAL_SECONDS: "1200"
+    steps:
+      - name: Synthetic checks from the Vercel probe
+        env:
+          COLLECT_URL: ${{ vars.COLLECT_URL }}
+          COLLECT_TOKEN: ${{ secrets.COLLECT_TOKEN }}
+        run: >-
+          curl --fail-with-body --silent --show-error --max-time 290
+          -X POST -H "Authorization: Bearer ${COLLECT_TOKEN}" "${COLLECT_URL}"
+
+      - uses: actions/checkout@v7
+        if: ${{ !cancelled() }}
+      - uses: astral-sh/setup-uv@v10
+        if: ${{ !cancelled() }}
+        with:
+          version: "0.11.8"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Migrations, official sources, rollups, analysis and retention
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          uv sync --locked --no-dev
+          uv run --no-dev alembic upgrade head
+          uv run --no-dev python -m observatory.worker --once
