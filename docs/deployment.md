@@ -70,7 +70,8 @@ I segreti non vanno mai scritti in file versionati né stampati nei log.
    (dichiarato in `pyproject.toml`). La regione `fra1` è fissata in `backend/vercel.json`.
 4. Impostare le variabili d'ambiente e pubblicare con `vercel deploy --prod` dalla radice del
    repository (`.vercelignore` esclude dipendenze, cache e documentazione).
-5. **GitHub**: impostare i due secret e la variable, poi avviare `collect.yml` con *Run workflow*
+5. **GitHub**: impostare i due secret e, per ultima, la variable `COLLECT_URL` (finché manca, il job
+   pianificato viene saltato invece di fallire), poi avviare `collect.yml` con *Run workflow*
    e controllare che la risposta della raccolta riporti `"runtime_region": "fra1"`.
 
 ## Limiti del demo

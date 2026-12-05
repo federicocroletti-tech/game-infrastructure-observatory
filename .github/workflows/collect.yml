@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   collect:
-    if: github.repository == 'federicocroletti-tech/game-infrastructure-observatory'
+    # Skipped (not failed) until the deployment is configured: COLLECT_URL is set last.
+    if: github.repository == 'federicocroletti-tech/game-infrastructure-observatory' && vars.COLLECT_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
