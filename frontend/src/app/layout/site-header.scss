@@ -10,8 +10,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.25rem;
+  // mat-toolbar fixes the row height and disables wrapping; let wrapped items grow the bar.
+  height: auto;
   min-height: 56px;
-  padding: 0 1.25rem;
+  padding: 0.5rem 1.25rem;
+  white-space: normal;
   background: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
@@ -49,4 +52,15 @@
   color: var(--mat-sys-on-surface-variant);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+
+// On narrow screens the wrapped header is several lines tall: keeping it sticky would cover the page.
+@media (max-width: 720px) {
+  :host {
+    position: static;
+  }
+
+  .site-header {
+    padding-inline: 1rem;
+  }
 }
