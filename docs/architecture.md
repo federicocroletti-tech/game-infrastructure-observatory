@@ -132,7 +132,9 @@ erDiagram
 ## Motore di correlazione
 
 Regole deterministiche, eseguite ogni 60 s su una finestra recente (15 min) confrontata con una
-baseline (24 h):
+baseline (24 h). Le soglie (campioni minimi, tasso di errore, fattore di latenza) sono configurabili
+con le variabili `ANALYSIS_*`; le regole sono funzioni pure di un contesto caricato con poche query
+aggregate, quindi sono testabili senza database.
 
 | Regola | Sintomo |
 | --- | --- |
