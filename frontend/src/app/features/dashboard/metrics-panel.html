@@ -1,0 +1,63 @@
+<section class="panel" aria-labelledby="metrics-heading">
+  <header class="panel-head">
+    <h2 id="metrics-heading">{{ 'metrics.title' | t }}</h2>
+    <div class="controls">
+      <mat-button-toggle-group
+        class="range"
+        [attr.aria-label]="'metrics.range' | t"
+        [value]="range()"
+        (change)="setRange($event)"
+      >
+        @for (choice of rangeChoices(); track choice.value) {
+          <mat-button-toggle [value]="choice.value">{{ choice.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+      <app-filter-select
+        [label]="'metrics.bucket'"
+        [options]="bucketOptions()"
+        [value]="bucket()"
+        [includeAll]="false"
+        (valueChange)="setBucket($event)"
+      />
+      <app-filter-select
+        [label]="'metrics.groupBy'"
+        [options]="groupOptions()"
+        [value]="groupBy()"
+        [includeAll]="false"
+        (valueChange)="setGroupBy($event)"
+      />
+      <app-filter-select
+        [label]="'metrics.latencyMetric'"
+        [options]="latencyOptions()"
+        [value]="latencyMetric()"
+        [includeAll]="false"
+        (valueChange)="setLatencyMetric($event)"
+      />
+    </div>
+  </header>
+
+  @if (metrics.data()) {
+    <div class="charts">
+      <app-chart-card [title]="'metrics.latency'" [option]="latencyChart()" />
+      <app-chart-card [title]="'metrics.availability'" [option]="availabilityChart()" />
+      <app-chart-card [title]="'metrics.errors'" [option]="errorsChart()" />
+      <app-chart-card
+        [title]="'metrics.compareAvailability'"
+        [option]="availabilityComparisonChart()"
+      />
+      <app-chart-card [title]="'metrics.compareLatency'" [option]="latencyComparisonChart()" />
+    </div>
+    <footer class="meta">
+      @if (sourceKey(); as key) {
+        <p class="muted small">{{ 'metrics.sourceLabel' | t }}: {{ key | t }}</p>
+      }
+      @for (note of notes(); track note.en) {
+        <p class="muted small">{{ note | localized }}</p>
+      }
+    </footer>
+  } @else if (metrics.error(); as failure) {
+    <app-error-state [failure]="failure" (retry)="metrics.refresh()" />
+  } @else {
+    <p class="muted">{{ 'common.loading' | t }}</p>
+  }
+</section>

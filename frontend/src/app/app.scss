@@ -1,0 +1,32 @@
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--mat-sys-surface-container-highest);
+  z-index: 20;
+
+  &:focus {
+    top: 0.5rem;
+  }
+}
+
+.page {
+  box-sizing: border-box;
+  width: min(1280px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem;
+  min-height: calc(100vh - 160px);
+}
+
+.site-footer {
+  padding: 1rem 1.25rem 2rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  p {
+    max-width: 90ch;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,77 @@
+@if (detail.data(); as platform) {
+  <header class="page-head">
+    <p>
+      <a routerLink="/">{{ 'dashboard.title' | t }}</a>
+    </p>
+    <h1>{{ platform.name }}</h1>
+    <p class="muted">{{ platform.vendor }}</p>
+    <app-reading-status [reading]="platform.effective" />
+  </header>
+
+  <section class="section" aria-labelledby="platform-status-heading">
+    <h2 id="platform-status-heading">{{ 'platform.title' | t }}</h2>
+    <div class="sources">
+      <div>
+        <h3>{{ 'common.official' | t }}</h3>
+        <app-reading-status [reading]="platform.official" [noneLabel]="'reading.noSource'" />
+      </div>
+      <div>
+        <h3>{{ 'common.observed' | t }}</h3>
+        <app-reading-status [reading]="platform.observed" [noneLabel]="'reading.noObservations'" />
+      </div>
+    </div>
+    <div class="categories">
+      @for (category of platform.categories; track category.category) {
+        <app-category-row [category]="category" />
+      } @empty {
+        <app-empty-state message="common.empty" />
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="components-heading">
+    <h2 id="components-heading">{{ 'platform.components' | t }}</h2>
+    <div class="filters">
+      <app-filter-select
+        [label]="'platform.filter.category'"
+        [options]="categoryOptions()"
+        [value]="filters().category"
+        (valueChange)="setCategory($event)"
+      />
+      <app-filter-select
+        [label]="'platform.filter.source'"
+        [options]="sourceOptions()"
+        [value]="filters().source"
+        (valueChange)="setSource($event)"
+      />
+      <app-filter-select
+        [label]="'platform.filter.status'"
+        [options]="statusOptions()"
+        [value]="filters().status"
+        (valueChange)="setStatus($event)"
+      />
+    </div>
+    @if (components.data(); as page) {
+      <app-component-table [items]="page.items" />
+      <app-pager
+        [total]="page.total"
+        [limit]="page.limit"
+        [offset]="page.offset"
+        (offsetChange)="setOffset($event)"
+      />
+    } @else if (components.error(); as failure) {
+      <app-error-state [failure]="failure" (retry)="components.refresh()" />
+    } @else {
+      <p class="muted" role="status">{{ 'common.loading' | t }}</p>
+    }
+  </section>
+
+  <section class="section" aria-labelledby="source-heading">
+    <h2 id="source-heading">{{ 'source.name' | t }}</h2>
+    <app-source-info [platform]="platform" />
+  </section>
+} @else if (detail.error(); as failure) {
+  <app-error-state [failure]="failure" (retry)="detail.refresh()" />
+} @else {
+  <p class="muted" role="status">{{ 'common.loading' | t }}</p>
+}

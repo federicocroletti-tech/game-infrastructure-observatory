@@ -1,0 +1,120 @@
+<article class="finding" [class.detailed]="detailed()">
+  <header class="finding-head">
+    <div>
+      <h3>
+        @if (detailed()) {
+          {{ finding().title | localized }}
+        } @else {
+          <a [routerLink]="['/analysis', finding().id]">{{ finding().title | localized }}</a>
+        }
+      </h3>
+      <p class="muted small">
+        {{ scopeKey() | t }}
+        @if (platforms()) {
+          · {{ platforms() }}
+        }
+      </p>
+    </div>
+    <div class="badges">
+      <span class="badge" [class]="severityClass()">{{ severityKey() | t }}</span>
+      <span class="badge badge-neutral">
+        {{ 'analysis.confidence' | t }}: {{ confidenceKey() | t }} · {{ scorePercent() | percent }}
+      </span>
+      @if (!finding().is_active) {
+        <span class="badge badge-neutral">{{ 'analysis.resolved' | t }}</span>
+      }
+    </div>
+  </header>
+
+  <p class="summary">{{ finding().summary | localized }}</p>
+
+  @if (detailed()) {
+    <section>
+      <h4>{{ 'analysis.card.symptoms' | t }}</h4>
+      <ul>
+        @for (symptom of finding().symptoms; track $index) {
+          <li>{{ symptom | localized }}</li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h4>{{ 'analysis.card.evidence' | t }}</h4>
+      @if (evidence().length > 0) {
+        <ul class="evidence">
+          @for (entry of evidence(); track $index) {
+            <li>
+              <span class="badge badge-neutral">{{ entry.kindKey | t }}</span>
+              {{ entry.text | localized }}
+              @if (entry.metric; as metric) {
+                <span class="muted small">({{ metric }})</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">{{ 'common.none' | t }}</p>
+      }
+    </section>
+
+    <section>
+      <h4>{{ 'analysis.card.causes' | t }}</h4>
+      <p class="caution small">{{ 'analysis.card.causesHint' | t }}</p>
+      <ul>
+        @for (cause of causes(); track $index) {
+          <li>
+            {{ cause.text | localized }}
+            <span class="badge badge-neutral">{{ cause.likelihoodKey | t }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h4>{{ 'analysis.card.missing' | t }}</h4>
+      @if (finding().missing_information.length > 0) {
+        <ul>
+          @for (item of finding().missing_information; track $index) {
+            <li>{{ item | localized }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">{{ 'common.none' | t }}</p>
+      }
+    </section>
+
+    @if (finding().correlation_note; as note) {
+      <p class="correlation">{{ note | localized }}</p>
+    }
+    <p class="caution small">{{ 'analysis.card.correlationDisclaimer' | t }}</p>
+
+    <dl class="facts">
+      <dt>{{ 'analysis.card.categories' | t }}</dt>
+      <dd>
+        @for (category of categories(); track $index) {
+          <span class="chip">{{ category.key ? (category.key | t) : category.value }}</span>
+        } @empty {
+          <span class="muted">{{ 'common.none' | t }}</span>
+        }
+      </dd>
+      <dt>{{ 'analysis.card.checks' | t }}</dt>
+      <dd>{{ finding().affected_checks.join(', ') || ('common.none' | t) }}</dd>
+      <dt>{{ 'analysis.card.regions' | t }}</dt>
+      <dd>{{ finding().regions.join(', ') || ('common.none' | t) }}</dd>
+      <dt>{{ 'analysis.card.probes' | t }}</dt>
+      <dd>{{ finding().probes.join(', ') || ('common.none' | t) }}</dd>
+      <dt>{{ 'analysis.card.window' | t }}</dt>
+      <dd>{{ finding().window_start | dateTime }} – {{ finding().window_end | dateTime }}</dd>
+      <dt>{{ 'analysis.card.detected' | t }}</dt>
+      <dd>{{ finding().first_detected_at | dateTime }} · {{ finding().last_detected_at | dateTime }}</dd>
+      <dt>{{ 'analysis.card.related' | t }}</dt>
+      <dd>
+        @for (id of finding().related_incident_ids; track id) {
+          <a class="chip" [routerLink]="['/incidents', id]">#{{ id }}</a>
+        } @empty {
+          <span class="muted">{{ 'common.none' | t }}</span>
+        }
+      </dd>
+    </dl>
+  }
+</article>

@@ -1,0 +1,32 @@
+<mat-toolbar class="site-header">
+  <a class="brand" routerLink="/">{{ 'app.name' | t }}</a>
+  <nav class="nav" [attr.aria-label]="'nav.label' | t">
+    @for (item of navItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="item.exact ? exactMatch : partialMatch"
+      >
+        {{ item.label | t }}
+      </a>
+    }
+  </nav>
+  <span class="spacer"></span>
+  <span class="last-update" aria-live="polite">
+    @if (connection.lastSuccessAt(); as lastSuccess) {
+      {{ 'header.lastUpdate' | t }} {{ lastSuccess | clockTime }}
+    } @else {
+      {{ 'header.noUpdate' | t }}
+    }
+  </span>
+  <mat-button-toggle-group
+    class="language"
+    [attr.aria-label]="'header.language' | t"
+    [value]="languages.language()"
+    (change)="setLanguage($event)"
+  >
+    @for (choice of languageChoices; track choice.value) {
+      <mat-button-toggle [value]="choice.value">{{ choice.label | t }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</mat-toolbar>

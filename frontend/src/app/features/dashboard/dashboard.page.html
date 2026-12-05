@@ -1,0 +1,39 @@
+<header class="page-head">
+  <h1>{{ 'dashboard.title' | t }}</h1>
+  <p class="muted">{{ 'dashboard.intro' | t }}</p>
+</header>
+
+<section class="section" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">{{ 'dashboard.kpis' | t }}</h2>
+  @if (overview.data(); as data) {
+    <app-overview-kpis [overview]="data" />
+  } @else if (overview.error(); as failure) {
+    <app-error-state [failure]="failure" (retry)="overview.refresh()" />
+  } @else {
+    <p class="muted">{{ 'common.loading' | t }}</p>
+  }
+</section>
+
+<section class="section" aria-labelledby="platforms-heading">
+  <h2 id="platforms-heading">{{ 'dashboard.platforms' | t }}</h2>
+  @if (platforms.data(); as list) {
+    <div class="platform-grid">
+      @for (platform of list; track platform.id) {
+        <app-platform-card [platform]="platform" />
+      }
+    </div>
+  } @else if (platforms.error(); as failure) {
+    <app-error-state [failure]="failure" (retry)="platforms.refresh()" />
+  } @else {
+    <p class="muted">{{ 'common.loading' | t }}</p>
+  }
+</section>
+
+<section class="section" aria-label="{{ 'metrics.title' | t }}">
+  <app-metrics-panel />
+</section>
+
+<div class="two-columns">
+  <app-incident-panel [source]="incidents" />
+  <app-finding-panel [source]="findings" />
+</div>
