@@ -4,6 +4,8 @@ Osservatorio indipendente della raggiungibilità di **PlayStation Network, Xbox 
 Combina lo stato pubblicato dalle piattaforme con controlli sintetici eseguiti dall'esterno e spiega i
 sintomi con un motore di correlazione deterministico.
 
+**Demo pubblica:** [game-infrastructure-observatory.vercel.app](https://game-infrastructure-observatory.vercel.app/)
+
 ## Cosa mostra
 
 - **Stato ufficiale**, dove esiste una fonte documentata (oggi Epic Games, Statuspage v2).

@@ -65,11 +65,14 @@ I segreti non vanno mai scritti in file versionati né stampati nei log.
 1. **Neon**: creare un progetto in `aws-eu-central-1` e limitare il compute a 0,25 CU.
 2. **Schema**: con `DATABASE_URL` impostata, eseguire da `backend/` `uv run alembic upgrade head`.
    Il workflow `collect.yml` riapplica le migrazioni a ogni esecuzione.
-3. **Vercel**: creare il progetto con *Root Directory* `backend` e l'opzione *Include files outside
-   the root directory in the Build Step* attiva. La build esegue `scripts/build_frontend.py`
-   (dichiarato in `pyproject.toml`). La regione `fra1` è fissata in `backend/vercel.json`.
-4. Impostare le variabili d'ambiente e pubblicare con `vercel deploy --prod` dalla radice del
-   repository (`.vercelignore` esclude dipendenze, cache e documentazione).
+3. **Vercel**: creare il progetto con preset *FastAPI*, Node.js 22, *Root Directory* `backend`
+   e l'opzione *Include files outside the root directory in the Build Step* attiva. La build
+   esegue `scripts/build_frontend.py` (dichiarato in `pyproject.toml`).
+4. Impostare le variabili d'ambiente e pubblicare dalla radice del repository con
+   `vercel deploy --prod --regions fra1`. Il flag è necessario per il deploy via CLI: nella
+   verifica iniziale `backend/vercel.json` non ha imposto la regione alla funzione.
+   `.vercelignore` esclude dipendenze, cache e documentazione. Il repository non è collegato
+   automaticamente a Vercel: dopo modifiche applicative occorre ripetere il deploy.
 5. **GitHub**: impostare i due secret e, per ultima, la variable `COLLECT_URL` (finché manca, il job
    pianificato viene saltato invece di fallire), poi avviare `collect.yml` con *Run workflow*
    e controllare che la risposta della raccolta riporti `"runtime_region": "fra1"`.
